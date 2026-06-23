@@ -126,18 +126,17 @@ class ViolationDatabase:
             conn = psycopg2.connect(self.database_url)
             return DatabaseConnection(True, conn)
         else:
-            if self._conn is None:
-                self.db_path.parent.mkdir(parents=True, exist_ok=True)
-                self._conn = sqlite3.connect(
-                    str(self.db_path), check_same_thread=False, timeout=30.0
-                )
-                self._conn.row_factory = sqlite3.Row
-                try:
-                    self._conn.execute("PRAGMA journal_mode=WAL")
-                    self._conn.execute("PRAGMA synchronous=NORMAL")
-                except sqlite3.OperationalError:
-                    pass
-            return DatabaseConnection(False, self._conn)
+            self.db_path.parent.mkdir(parents=True, exist_ok=True)
+            conn = sqlite3.connect(
+                str(self.db_path), check_same_thread=False, timeout=30.0
+            )
+            conn.row_factory = sqlite3.Row
+            try:
+                conn.execute("PRAGMA journal_mode=WAL")
+                conn.execute("PRAGMA synchronous=NORMAL")
+            except sqlite3.OperationalError:
+                pass
+            return DatabaseConnection(False, conn)
 
     def _init_db(self):
         conn = self._connect()
